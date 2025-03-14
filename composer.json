@@ -1,10 +1,12 @@
 {
+    "name": "chas0025/sae4-01-api",
+    "description": "API pour pharmacie",
     "type": "project",
     "license": "proprietary",
     "minimum-stability": "stable",
     "prefer-stable": true,
     "require": {
-        "php": ">=8.2",
+        "php": ">=8.3",
         "ext-ctype": "*",
         "ext-iconv": "*",
         "api-platform/core": "^4.0",
@@ -36,7 +38,8 @@
         "allow-plugins": {
             "php-http/discovery": true,
             "symfony/flex": true,
-            "symfony/runtime": true
+            "symfony/runtime": true,
+            "phpro/grumphp": true
         },
         "bump-after-update": true,
         "sort-packages": true
@@ -71,6 +74,30 @@
         ],
         "post-update-cmd": [
             "@auto-scripts"
+        ],
+        "test:cs": [
+            "vendor/bin/php-cs-fixer fix --dry-run"
+        ],
+        "fix:cs": [
+            "vendor/bin/php-cs-fixer fix"
+        ],
+        "test:md": [
+            "vendor/bin/phpmd src/ text ruleset.xml",
+            "vendor/bin/phpmd tests/ text ruleset.xml"
+        ],
+        "test:phpunit": [
+            "vendor/bin/phpunit"
+        ],
+        "test": [
+            "@test:cs",
+            "@test:md",
+            "@test:phpunit"
+        ],
+        "grumphp:precommit": [
+            "vendor/bin/grumphp git:pre-commit --no-interaction"
+        ],
+        "grumphp:run": [
+            "vendor/bin/grumphp run"
         ]
     },
     "conflict": {
@@ -81,5 +108,19 @@
             "allow-contrib": false,
             "require": "7.2.*"
         }
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.72",
+        "phpmd/phpmd": "^2.15",
+        "phpro/grumphp": "^2.11"
+    },
+    "scripts-descriptions": {
+        "test:cs": "Test code with PHP CS Fixer",
+        "fix:cs": "Fix code with PHP CS Fixer",
+        "test:md": "Run PHP Mess Detector tests",
+        "test:phpunit": "Run PHPUnit tests",
+        "test": "Run all tests",
+        "grumphp:precommit": "Run GrumPHP on staged files",
+        "grumphp:run": "Run GrumPHP on all files"
     }
 }
