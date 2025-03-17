@@ -10,16 +10,23 @@
         My custom rule set that checks my code...
     </description>
     <rule ref="rulesets/cleancode.xml">
-        <exclude name="MissingImport" />
+        <exclude name="MissingImport"/>
     </rule>
     <rule ref="rulesets/cleancode.xml/MissingImport">
         <properties>
             <property name="ignore-global" value="true"/>
         </properties>
     </rule>
-    <rule ref="rulesets/codesize.xml" />
-    <rule ref="rulesets/controversial.xml" />
-    <rule ref="rulesets/design.xml" />
-    <rule ref="rulesets/naming.xml" />
-    <rule ref="rulesets/unusedcode.xml" />
+    <rule ref="rulesets/naming.xml/ShortVariable">
+        <properties>
+            <property name="minimum" value="2"/>
+        </properties>
+    </rule>
+    <rule ref="rulesets/codesize.xml"/>
+    <rule ref="rulesets/controversial.xml"/>
+    <rule ref="rulesets/design.xml"/>
+    <rule ref="rulesets/naming.xml">
+        <exclude name="ShortVariable"/>
+    </rule>
+    <rule ref="rulesets/unusedcode.xml"/>
 </ruleset>
