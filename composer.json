@@ -108,7 +108,20 @@
         ],
         "grumphp:run": [
             "vendor/bin/grumphp run"
+        ],
+        "db": [
+            "php bin/console doctrine:database:drop --force --if-exists",
+            "php bin/console doctrine:database:create",
+            "php bin/console doctrine:migrations:migrate --no-interaction",
+            "php bin/console doctrine:fixtures:load --no-interaction"
+        ],
+        "db:w": [
+            "symfony console doctrine:database:drop --force --if-exists",
+            "symfony console doctrine:database:create",
+            "symfony console doctrine:migrations:migrate --no-interaction",
+            "symfony console doctrine:fixtures:load --no-interaction"
         ]
+
     },
     "conflict": {
         "symfony/symfony": "*"
@@ -141,6 +154,7 @@
         "test:codeception": "Run PHP codeception tests",
         "test": "Run all tests",
         "grumphp:precommit": "Run GrumPHP on staged files",
-        "grumphp:run": "Run GrumPHP on all files"
+        "grumphp:run": "Run GrumPHP on all files",
+        "db": "Reconstruit la base de données"
     }
 }
