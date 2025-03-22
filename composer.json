@@ -75,12 +75,18 @@
         "post-update-cmd": [
             "@auto-scripts"
         ],
+        "start" : [
+            "Composer\\Config::disableProcessTimeout",
+            "symfony serve"
+        ],
+
         "test:cs": [
             "vendor/bin/php-cs-fixer fix --dry-run"
         ],
         "fix:cs": [
             "vendor/bin/php-cs-fixer fix"
         ],
+
         "test:md": [
             "vendor/bin/phpmd src/ text ruleset.xml",
             "vendor/bin/phpmd tests/ text ruleset.xml"
@@ -91,7 +97,7 @@
         "test": [
             "@test:cs",
             "@test:md",
-            "@test:phpunit"
+            "@test:phpunit",
         ],
         "grumphp:precommit": [
             "vendor/bin/grumphp git:pre-commit --no-interaction"
