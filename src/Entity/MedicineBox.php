@@ -2,11 +2,11 @@
 
 namespace App\Entity;
 
-use App\Repository\BatchMedicineRepository;
+use App\Repository\MedicineBoxRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity(repositoryClass: BatchMedicineRepository::class)]
+#[ORM\Entity(repositoryClass: MedicineBoxRepository::class)]
 class MedicineBox
 {
     #[ORM\Id]

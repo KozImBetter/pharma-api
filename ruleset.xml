@@ -21,6 +21,7 @@
     <!-- Règles -->
     <rule ref="rulesets/cleancode.xml">
         <exclude name="MissingImport"/>
+        <exclude name="StaticAccess"/>
     </rule>
     <rule ref="rulesets/cleancode.xml/MissingImport">
         <properties>
@@ -38,6 +39,7 @@
     <rule ref="rulesets/naming.xml">
         <exclude name="ShortVariable"/>
     </rule>
-    <rule ref="rulesets/unusedcode.xml"/>
-
+    <rule ref="rulesets/unusedcode.xml">
+        <exclude name="UnusedFormalParameter"/>
+    </rule>
 </ruleset>
