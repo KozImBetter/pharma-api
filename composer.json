@@ -97,7 +97,7 @@
         "test": [
             "@test:cs",
             "@test:md",
-            "@test:phpunit",
+            "@test:phpunit"
         ],
         "grumphp:precommit": [
             "vendor/bin/grumphp git:pre-commit --no-interaction"
