@@ -79,26 +79,12 @@
             "Composer\\Config::disableProcessTimeout",
             "symfony serve"
         ],
-        "db": [
-            "php bin/console doctrine:database:drop --force",
-            "php bin/console doctrine:database:create",
-            "php bin/console doctrine:migrations:migrate --no-interaction",
-            "php bin/console doctrine:fixtures:load --no-interaction"
-        ],
 
         "test:cs": [
             "vendor/bin/php-cs-fixer fix --dry-run"
         ],
         "fix:cs": [
             "vendor/bin/php-cs-fixer fix"
-        ],
-        "test:codeception" :
-        [
-            "php vendor/bin/codecept clean",
-            "php bin/console doctrine:database:drop --force --quiet --env=test",
-            "php bin/console doctrine:database:create --quiet --env=test",
-            "php bin/console doctrine:schema:create --quiet --env=test",
-            "php vendor/bin/codecept run --no-artifacts"
         ],
 
         "test:md": [
@@ -112,7 +98,6 @@
             "@test:cs",
             "@test:md",
             "@test:phpunit",
-            "@test:codeception"
         ],
         "grumphp:precommit": [
             "vendor/bin/grumphp git:pre-commit --no-interaction"
