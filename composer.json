@@ -134,10 +134,11 @@
         "zenstruck/foundry": "^2.3.8"
     },
     "scripts-descriptions": {
+        "start": "Démarre le serveur web et le maintient actif",
         "test:cs": "Test code with PHP CS Fixer",
         "fix:cs": "Fix code with PHP CS Fixer",
         "test:md": "Run PHP Mess Detector tests",
-        "test:phpunit": "Run PHPUnit tests",
+        "test:codeception": "Run PHP codeception tests",
         "test": "Run all tests",
         "grumphp:precommit": "Run GrumPHP on staged files",
         "grumphp:run": "Run GrumPHP on all files"
