@@ -91,13 +91,17 @@
             "vendor/bin/phpmd src/ text ruleset.xml",
             "vendor/bin/phpmd tests/ text ruleset.xml"
         ],
-        "test:phpunit": [
-            "vendor/bin/phpunit"
+        "test:codeception": [
+            "php vendor/bin/codecept clean",
+            "php bin/console doctrine:database:drop --force --env=test",
+            "php bin/console doctrine:database:create --env=test",
+            "php bin/console doctrine:schema:create --quiet --env=test",
+            "php vendor/bin/codecept run --no-artifacts"
         ],
         "test": [
             "@test:cs",
             "@test:md",
-            "@test:phpunit",
+            "@test:codeception"
         ],
         "grumphp:precommit": [
             "vendor/bin/grumphp git:pre-commit --no-interaction"
@@ -119,6 +123,7 @@
         "codeception/codeception": "^5.2",
         "codeception/module-asserts": "^3.0",
         "codeception/module-doctrine": "^3.1",
+        "codeception/module-phpbrowser": "^3.0",
         "codeception/module-rest": "^3.4",
         "codeception/module-symfony": "^3.5",
         "doctrine/doctrine-fixtures-bundle": "^4.0",
@@ -129,10 +134,11 @@
         "zenstruck/foundry": "^2.3.8"
     },
     "scripts-descriptions": {
+        "start": "Démarre le serveur web et le maintient actif",
         "test:cs": "Test code with PHP CS Fixer",
         "fix:cs": "Fix code with PHP CS Fixer",
         "test:md": "Run PHP Mess Detector tests",
-        "test:phpunit": "Run PHPUnit tests",
+        "test:codeception": "Run PHP codeception tests",
         "test": "Run all tests",
         "grumphp:precommit": "Run GrumPHP on staged files",
         "grumphp:run": "Run GrumPHP on all files"

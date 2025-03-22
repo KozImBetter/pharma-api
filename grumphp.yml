@@ -12,4 +12,4 @@ grumphp:
       report_format: text
       ruleset: [ "ruleset.xml" ]
       triggered_by: [ 'php' ]
-    phpunit: null
+    codeception: null

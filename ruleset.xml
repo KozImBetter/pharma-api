@@ -9,6 +9,16 @@
     <description>
         My custom rule set that checks my code...
     </description>
+
+    <!-- Exclure tests/Support avec plusieurs variantes -->
+    <exclude-pattern>**/tests/Support/**</exclude-pattern>  <!-- Variante générale -->
+    <exclude-pattern>tests/Support/*</exclude-pattern>      <!-- Variante simple -->
+    <exclude-pattern>tests/Support/**/*.php</exclude-pattern> <!-- Spécifique aux fichiers PHP -->
+    <exclude-pattern>**/tests/Support/**/*.php</exclude-pattern>
+    <exclude-pattern>./tests/**/*.php</exclude-pattern>
+    <exclude-pattern>**\tests\Support\**\*.php</exclude-pattern>
+
+    <!-- Règles -->
     <rule ref="rulesets/cleancode.xml">
         <exclude name="MissingImport"/>
     </rule>
@@ -29,4 +39,5 @@
         <exclude name="ShortVariable"/>
     </rule>
     <rule ref="rulesets/unusedcode.xml"/>
+
 </ruleset>
