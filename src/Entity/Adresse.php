@@ -2,29 +2,46 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Post;
 use App\Repository\AdresseRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: AdresseRepository::class)]
+#[ApiResource]
+#[Get(normalizationContext: ['groups' => ['adresse_read']])]
+#[Post(denormalizationContext: ['groups' => ['adresse_write']])]
+#[Patch(
+    normalizationContext: ['groups' => ['adresse_write']],
+    denormalizationContext: ['groups' => ['adresse_write']])]
+#[Delete(normalizationContext: ['groups' => ['adresse_write']])]
 class Adresse
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['adresse_read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Groups(['adresse_read', 'adresse_write'])]
     private ?string $adresse = null;
 
     #[ORM\Column(length: 5)]
     #[Assert\Length(min: 5, max: 5, exactMessage: 'Le code postal doit comporter exactement 5 caractères.')]
     #[Assert\Regex(pattern: "/^\d{5}$/", message: 'Le code postal doit contenir uniquement des chiffres.')]
+    #[Groups(['adresse_read', 'adresse_write'])]
     private ?string $zipcode = null;
 
     #[ORM\Column(length: 255)]
+    #[Groups(['adresse_read', 'adresse_write'])]
     private ?string $city = null;
 
     #[ORM\ManyToOne(inversedBy: 'adresse')]
