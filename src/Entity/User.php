@@ -2,14 +2,33 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\OpenApi\Model\Operation;
 use App\Repository\UserRepository;
+use App\State\MeProvider;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
+#[ApiResource(
+    operations: [
+        new Get(
+            uriTemplate: '/me',
+            openapi: new Operation(
+                summary: 'Get the current user',
+                description: 'Get the current user'
+            ),
+            normalizationContext: ['groups' => ['User_me']],
+            provider: MeProvider::class,
+        ),
+    ],
+    normalizationContext: ['groups' => ['User_me']],
+)]
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
@@ -19,6 +38,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private ?int $id = null;
 
+    #[Groups(['User_me'])]
     #[ORM\Column(length: 180)]
     private ?string $email = null;
 
@@ -34,9 +54,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private ?string $password = null;
 
+    #[Groups(['User_me'])]
     #[ORM\Column(length: 100)]
     private ?string $firstname = null;
 
+    #[Groups(['User_me'])]
     #[ORM\Column(length: 150)]
     private ?string $lastname = null;
 
@@ -52,6 +74,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(targetEntity: Adresse::class, mappedBy: 'user', orphanRemoval: true)]
     private Collection $adresse;
 
+    #[Groups(['User_me'])]
     #[ORM\Column(length: 20)]
     #[Assert\NotBlank]
     #[Assert\Length(
@@ -64,11 +87,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         message: 'Format de téléphone invalide')]
     private ?string $tel = null;
 
+    #[Groups(['User_me'])]
     #[ORM\Column(length: 11)]
     #[Assert\Length(min: 11, max: 11, exactMessage: 'Le numéro numeroRRPS doit comporter exactement 11 caractères.')]
     #[Assert\Regex(pattern: "/^\d{11}$/", message: 'Le numéro numeroRRPS doit contenir uniquement des chiffres.')]
     private ?string $numeroRRPS = null;
 
+    #[Groups(['User_me'])]
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
     private ?MedicineCategory $category = null;
@@ -76,7 +101,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function __construct()
     {
         $this->orders = new ArrayCollection();
-        $this->adresses = new ArrayCollection();
         $this->adresse = new ArrayCollection();
     }
 
