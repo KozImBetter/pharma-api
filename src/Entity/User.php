@@ -72,7 +72,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      * @var Collection<int, Adresse>
      */
     #[ORM\OneToMany(targetEntity: Adresse::class, mappedBy: 'user', orphanRemoval: true)]
-    private Collection $adresse;
+    private Collection $adresses;
 
     #[Groups(['User_me'])]
     #[ORM\Column(length: 20)]
@@ -101,7 +101,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function __construct()
     {
         $this->orders = new ArrayCollection();
-        $this->adresse = new ArrayCollection();
+        $this->adresses = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -236,15 +236,15 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     /**
      * @return Collection<int, Adresse>
      */
-    public function getAdresse(): Collection
+    public function getAdresses(): Collection
     {
-        return $this->adresse;
+        return $this->adresses;
     }
 
     public function addAdresse(Adresse $adresse): static
     {
-        if (!$this->adresse->contains($adresse)) {
-            $this->adresse->add($adresse);
+        if (!$this->adresses->contains($adresse)) {
+            $this->adresses->add($adresse);
             $adresse->setUser($this);
         }
 
@@ -253,7 +253,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function removeAdresse(Adresse $adresse): static
     {
-        if ($this->adresse->removeElement($adresse)) {
+        if ($this->adresses->removeElement($adresse)) {
             // set the owning side to null (unless already changed)
             if ($adresse->getUser() === $this) {
                 $adresse->setUser(null);
