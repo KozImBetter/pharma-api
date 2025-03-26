@@ -6,6 +6,7 @@ use App\Repository\MedicineCategoryRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity(repositoryClass: MedicineCategoryRepository::class)]
 class MedicineCategory
@@ -16,6 +17,7 @@ class MedicineCategory
     private ?int $id = null;
 
     #[ORM\Column(length: 30)]
+    #[Groups(['medicine_read'])]
     private ?string $name = null;
 
     /**

@@ -2,59 +2,74 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
 use App\Repository\MedicineRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
+#[ApiResource(
+    operations: [
+        new Get(normalizationContext: ['groups' => ['medicine_read', 'medicine_detail']]),
+        new GetCollection(normalizationContext: ['groups' => ['medicine_read']]),
+    ]
+)]
 #[ORM\Entity(repositoryClass: MedicineRepository::class)]
 class Medicine
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['medicine_read'])]
     private ?int $id = null;
 
     #[Assert\NotBlank(message: 'Le nom du médicament doit être renseigné.')]
     #[Assert\Length(max: 50, maxMessage: 'Le nom du médicament doit être inférieur à 50 caractères.')]
     #[ORM\Column(length: 50)]
+    #[Groups(['medicine_read'])]
     private ?string $name = null;
 
     #[ORM\Column(length: 20)]
+    #[Groups(['medicine_read'])]
     private ?string $type = null;
 
     #[ORM\Column(length: 30)]
+    #[Groups(['medicine_read'])]
     private ?string $dosage = null;
 
     #[Assert\NotBlank(message: 'Le prix unitaire doit être renseigné.')]
     #[Assert\GreaterThan(value: 0, message: 'Le prix unitaire doit être supérieur à 0.')]
     #[ORM\Column]
+    #[Groups(['medicine_read'])]
     private ?float $priceUnit = null;
 
     #[Assert\NotBlank(message: 'Le descriptif doit être renseigné.')]
     #[ORM\Column(type: Types::TEXT)]
+    #[Groups(['medicine_detail'])]
     private ?string $description = null;
 
     #[ORM\Column(length: 255, nullable: true)]
+    #[Groups(['medicine_read'])]
     private ?string $imageFileName = null;
 
     /**
      * @var Collection<int, MedicineBox>
      */
     #[ORM\OneToMany(targetEntity: MedicineBox::class, mappedBy: 'idMed')]
-    private Collection $batchMedicines;
+    private Collection $medicineBoxes;
 
     #[ORM\ManyToOne(inversedBy: 'medicines')]
+    #[Groups(['medicine_read'])]
     private ?MedicineCategory $category = null;
-
-    #[ORM\Column]
-    private ?int $quantity = null;
 
     public function __construct()
     {
-        $this->batchMedicines = new ArrayCollection();
+        $this->medicineBoxes = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -134,30 +149,18 @@ class Medicine
         return $this;
     }
 
-    public function getQuantity(): ?int
-    {
-        return $this->quantity;
-    }
-
-    public function setQuantity(int $quantity): static
-    {
-        $this->quantity = $quantity;
-
-        return $this;
-    }
-
     /**
      * @return Collection<int, MedicineBox>
      */
-    public function getBatchMedicines(): Collection
+    public function getMedicineBoxes(): Collection
     {
-        return $this->batchMedicines;
+        return $this->medicineBoxes;
     }
 
     public function addBatchMedicine(MedicineBox $batchMedicine): static
     {
-        if (!$this->batchMedicines->contains($batchMedicine)) {
-            $this->batchMedicines->add($batchMedicine);
+        if (!$this->medicineBoxes->contains($batchMedicine)) {
+            $this->medicineBoxes->add($batchMedicine);
             $batchMedicine->setIdMed($this);
         }
 
@@ -166,7 +169,7 @@ class Medicine
 
     public function removeBatchMedicine(MedicineBox $batchMedicine): static
     {
-        if ($this->batchMedicines->removeElement($batchMedicine)) {
+        if ($this->medicineBoxes->removeElement($batchMedicine)) {
             // set the owning side to null (unless already changed)
             if ($batchMedicine->getIdMed() === $this) {
                 $batchMedicine->setIdMed(null);
