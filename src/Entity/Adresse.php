@@ -16,12 +16,20 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: AdresseRepository::class)]
 #[ApiResource]
-#[Get(normalizationContext: ['groups' => ['adresse_read']])]
-#[Post(denormalizationContext: ['groups' => ['adresse_write']])]
+#[Get(
+    normalizationContext: ['groups' => ['adresse_read']],
+    security: 'is_granted("ROLE_USER") and object.getUser() == user')]
+#[Post(
+    denormalizationContext: ['groups' => ['adresse_write']],
+    security: 'is_granted("ROLE_USER")')]
 #[Patch(
     normalizationContext: ['groups' => ['adresse_write']],
-    denormalizationContext: ['groups' => ['adresse_write']])]
-#[Delete(normalizationContext: ['groups' => ['adresse_write']])]
+    denormalizationContext: ['groups' => ['adresse_write']],
+    security: 'is_granted("ROLE_USER") and object.getUser() == user')]
+#[Delete(
+    normalizationContext: ['groups' => ['adresse_write']],
+    security: 'is_granted("ROLE_USER") and object.getUser() == user')
+]
 class Adresse
 {
     #[ORM\Id]
