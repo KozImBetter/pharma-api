@@ -18,6 +18,7 @@ class MedicineCategory
 
     #[Groups(['User_me'])]
     #[ORM\Column(length: 30)]
+    #[Groups(['medicine_read'])]
     private ?string $name = null;
 
     /**
