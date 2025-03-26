@@ -18,7 +18,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 #[ApiResource(
     operations: [
-        new Get(normalizationContext: ['groups' => ['medicine_read', 'medicine_detail']]),
+        new Get(normalizationContext: ['groups' => ['medicine_read']]),
         new GetCollection(normalizationContext: ['groups' => ['medicine_read']]),
     ],
 )]
@@ -55,7 +55,7 @@ class Medicine
 
     #[Assert\NotBlank(message: 'Le descriptif doit être renseigné.')]
     #[ORM\Column(type: Types::TEXT)]
-    #[Groups(['medicine_detail'])]
+    #[Groups(['medicine_read'])]
     private ?string $description = null;
 
     #[ORM\Column(length: 255, nullable: true)]
