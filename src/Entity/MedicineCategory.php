@@ -27,6 +27,7 @@ class MedicineCategory
     private Collection $medicines;
 
     #[ORM\Column(length: 6, nullable: true)]
+    #[Groups(['medicine_read'])]
     private ?string $color = null;
 
     public function __construct()
