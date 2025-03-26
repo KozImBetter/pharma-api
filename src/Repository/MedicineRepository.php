@@ -54,4 +54,17 @@ class MedicineRepository extends ServiceEntityRepository
             ->getQuery()
             ->getSingleResult();
     }
+
+    public function getStock(Medicine $medicine)
+    {
+        return $this->createQueryBuilder('m')
+            ->leftJoin('m.medicineBoxes', 'b')
+            ->where('m.id = :id')
+            ->setParameter('id', $medicine->getId())
+            ->andWhere('b.expirationDate > SYSDATE')
+            ->andWhere('b.orderItem is null')
+            ->select('COUNT(b.id)')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
 }
