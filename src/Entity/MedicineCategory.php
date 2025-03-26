@@ -6,6 +6,7 @@ use App\Repository\MedicineCategoryRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity(repositoryClass: MedicineCategoryRepository::class)]
 class MedicineCategory
@@ -15,6 +16,7 @@ class MedicineCategory
     #[ORM\Column]
     private ?int $id = null;
 
+    #[Groups(['User_me'])]
     #[ORM\Column(length: 30)]
     private ?string $name = null;
 
@@ -24,6 +26,7 @@ class MedicineCategory
     #[ORM\OneToMany(targetEntity: Medicine::class, mappedBy: 'category')]
     private Collection $medicines;
 
+    #[Groups(['User_me'])]
     #[ORM\Column(length: 6, nullable: true)]
     private ?string $color = null;
 
