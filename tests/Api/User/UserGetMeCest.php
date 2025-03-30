@@ -51,6 +51,6 @@ class UserGetMeCest
         $apiTester->seeResponseCodeIsSuccessful();
         $apiTester->seeResponseIsJson();
         $apiTester->seeResponseIsAnEntity(User::class, '/api/me');
-        $apiTester->seeResponseIsAnItem(self::expectedProperties(), ['login' => $user->getLogin()]);
+        $apiTester->seeResponseIsAnItem(self::expectedProperties(), ['email' => $user->getEmail()]);
     }
 }
