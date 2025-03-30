@@ -4,6 +4,7 @@ namespace App\Tests\Api\Adresse;
 
 use App\Entity\Adresse;
 use App\Factory\AdresseFactory;
+use App\Factory\MedicineCategoryFactory;
 use App\Factory\UserFactory;
 use App\Tests\Support\ApiTester;
 use Codeception\Util\HttpCode;
@@ -26,7 +27,9 @@ class AdressePatchCest
     public function anonymousUserCannotPatchAdress(ApiTester $apiTester): void
     {
         // 1. Arrange
-        $adress = AdresseFactory::createOne()->_real();
+        $category = MedicineCategoryFactory::createOne();
+        $user = UserFactory::createOne(['category' => $category])->_real();
+        $adress = AdresseFactory::createOne(['user' => $user])->_real();
         $dataPatch = ['adresse' => '789 Boulevard Haussmann'];
 
         // 2. Act
@@ -39,7 +42,8 @@ class AdressePatchCest
     public function authenticatedUserCanPatchOwnAdress(ApiTester $apiTester): void
     {
         // 1. Arrange
-        $user = UserFactory::createOne()->_real();
+        $category = MedicineCategoryFactory::createOne();
+        $user = UserFactory::createOne(['category' => $category])->_real();
         $apiTester->amLoggedInAs($user);
         $adress = AdresseFactory::createOne(['user' => $user])->_real();
 
@@ -61,8 +65,9 @@ class AdressePatchCest
     public function authenticatedUserCannotPatchOtherUserAdress(ApiTester $apiTester): void
     {
         // 1. Arrange
-        $user1 = UserFactory::createOne()->_real();
-        $user2 = UserFactory::createOne()->_real();
+        $category = MedicineCategoryFactory::createOne();
+        $user1 = UserFactory::createOne(['category' => $category])->_real();
+        $user2 = UserFactory::createOne(['category' => $category])->_real();
         $adress = AdresseFactory::createOne(['user' => $user2])->_real();
         $apiTester->amLoggedInAs($user1);
 
@@ -78,7 +83,8 @@ class AdressePatchCest
     public function adressUnicityTest(ApiTester $apiTester): void
     {
         // 1. Arrange
-        $user = UserFactory::createOne()->_real();
+        $category = MedicineCategoryFactory::createOne();
+        $user = UserFactory::createOne(['category' => $category])->_real();
         $apiTester->amLoggedInAs($user);
         AdresseFactory::createOne([
             'user' => $user,

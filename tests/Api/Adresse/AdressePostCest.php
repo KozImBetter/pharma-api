@@ -4,6 +4,7 @@ namespace App\Tests\Api\Adresse;
 
 use App\Entity\Adresse;
 use App\Factory\AdresseFactory;
+use App\Factory\MedicineCategoryFactory;
 use App\Factory\UserFactory;
 use App\Tests\Support\ApiTester;
 use Codeception\Util\HttpCode;
@@ -45,7 +46,8 @@ class AdressePostCest
     public function authenticatedUserCanCreateAdress(ApiTester $apiTester): void
     {
         // 1. Arrange
-        $user = UserFactory::createOne()->_real();
+        $category = MedicineCategoryFactory::createOne();
+        $user = UserFactory::createOne(['category' => $category])->_real();
         $apiTester->amLoggedInAs($user);
 
         $data = [
@@ -70,7 +72,8 @@ class AdressePostCest
     public function authenticatedUserCannotCreateDuplicateAdress(ApiTester $apiTester): void
     {
         // 1. Arrange
-        $user = UserFactory::createOne()->_real();
+        $category = MedicineCategoryFactory::createOne();
+        $user = UserFactory::createOne(['category' => $category])->_real();
         $apiTester->amLoggedInAs($user);
         AdresseFactory::createOne([
             'user' => $user,

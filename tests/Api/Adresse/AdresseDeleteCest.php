@@ -4,6 +4,7 @@ namespace App\Tests\Api\Adresse;
 
 use App\Entity\Adresse;
 use App\Factory\AdresseFactory;
+use App\Factory\MedicineCategoryFactory;
 use App\Factory\OrderFactory;
 use App\Factory\UserFactory;
 use App\Tests\Support\ApiTester;
@@ -14,7 +15,9 @@ class AdresseDeleteCest
     public function anonymousUserCannotDeleteAdress(ApiTester $apiTester): void
     {
         // 1. Arrange
-        $adress = AdresseFactory::createOne()->_real();
+        $category = MedicineCategoryFactory::createOne();
+        $user = UserFactory::createOne(['category' => $category])->_real();
+        $adress = AdresseFactory::createOne(['user' => $user])->_real();
 
         // 2. Act
         $apiTester->sendDelete("/api/adresses/{$adress->getId()}");
@@ -26,7 +29,8 @@ class AdresseDeleteCest
     public function authenticatedUserCanDeleteOwnAdress(ApiTester $apiTester): void
     {
         // 1. Arrange
-        $user = UserFactory::createOne()->_real();
+        $category = MedicineCategoryFactory::createOne();
+        $user = UserFactory::createOne(['category' => $category])->_real();
         $apiTester->amLoggedInAs($user);
         $adress = AdresseFactory::createOne(['user' => $user])->_real();
 
@@ -41,8 +45,9 @@ class AdresseDeleteCest
     public function authenticatedUserCannotDeleteOtherUserAdress(ApiTester $apiTester): void
     {
         // 1. Arrange
-        $user1 = UserFactory::createOne()->_real();
-        $user2 = UserFactory::createOne()->_real();
+        $category = MedicineCategoryFactory::createOne();
+        $user1 = UserFactory::createOne(['category' => $category])->_real();
+        $user2 = UserFactory::createOne(['category' => $category])->_real();
         $apiTester->amLoggedInAs($user1);
         $adress = AdresseFactory::createOne(['user' => $user2])->_real();
 
@@ -57,10 +62,11 @@ class AdresseDeleteCest
     public function userCannotDeleteAdressLinkedToAnOrder(ApiTester $apiTester): void
     {
         // 1. Arrange
-        $user = UserFactory::createOne()->_real();
+        $category = MedicineCategoryFactory::createOne();
+        $user = UserFactory::createOne(['category' => $category])->_real();
         $apiTester->amLoggedInAs($user);
         $adress = AdresseFactory::createOne(['user' => $user])->_real();
-        OrderFactory::createOne(['deliveryAdresse' => $adress]);
+        OrderFactory::createOne(['deliveryAdresse' => $adress, 'idUser' => $user]);
 
         // 2. Act
         $apiTester->sendDelete("/api/adresses/{$adress->getId()}");
