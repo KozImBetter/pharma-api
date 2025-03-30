@@ -4,6 +4,7 @@ namespace App\Tests\Api\Adresse;
 
 use App\Entity\Adresse;
 use App\Factory\AdresseFactory;
+use App\Factory\MedicineCategoryFactory;
 use App\Factory\UserFactory;
 use App\Tests\Support\ApiTester;
 use Codeception\Util\HttpCode;
@@ -27,7 +28,9 @@ class AdresseGetCest
     public function anonymousUserCannotAccessAdresses(ApiTester $apiTester): void
     {
         // 1. 'Arrange'
-        AdresseFactory::createOne();
+        $category = MedicineCategoryFactory::createOne();
+        $user = UserFactory::createOne(['category' => $category])->_real();
+        AdresseFactory::createOne(['user' => $user])->_real();
 
         // 2. 'Act'
         $apiTester->sendGet('/api/adresses');
@@ -39,9 +42,10 @@ class AdresseGetCest
     public function authenticatedUserCanGetHisOwnAdresses(ApiTester $apiTester): void
     {
         // 1. 'Arrange'
-        $user = UserFactory::createOne()->_real();
+        $category = MedicineCategoryFactory::createOne();
+        $user = UserFactory::createOne(['category' => $category])->_real();
         $apiTester->amLoggedInAs($user);
-        AdresseFactory::createOne(['user_id' => $user->getId()]);
+        AdresseFactory::createOne(['user' => $user]);
 
         // 2. 'Act'
         $apiTester->sendGet('/api/adresses');
@@ -59,7 +63,8 @@ class AdresseGetCest
     public function authenticatedUserCanSeeSpecificAddress(ApiTester $apiTester): void
     {
         // 1. Arrange
-        $user = UserFactory::createOne()->_real();
+        $category = MedicineCategoryFactory::createOne();
+        $user = UserFactory::createOne(['category' => $category])->_real();
         $apiTester->amLoggedInAs($user);
         $address = AdresseFactory::createOne(['user' => $user])->_real();
 
