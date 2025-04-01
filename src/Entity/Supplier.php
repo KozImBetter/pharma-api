@@ -2,24 +2,60 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Post;
 use App\Repository\SupplierRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: SupplierRepository::class)]
+#[ApiResource]
+#[Get(
+    normalizationContext: ['groups' => ['supplier_read']],
+    security: 'is_granted("ROLE_ADMIN")'
+)]
+#[GetCollection(
+    normalizationContext: ['groups' => ['supplier_read']],
+    security: 'is_granted("ROLE_ADMIN")'
+)]
+#[Post(
+    denormalizationContext: ['groups' => ['supplier_write']],
+    security: 'is_granted("ROLE_ADMIN")')]
+#[Patch(
+    normalizationContext: ['groups' => ['supplier_write']],
+    denormalizationContext: ['groups' => ['supplier_write']],
+    security: 'is_granted("ROLE_ADMIN")'
+)]
+#[Delete(
+    normalizationContext: ['groups' => ['supplier_write']],
+    security: 'is_granted("ROLE_ADMIN")'
+)]
 class Supplier
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['supplier_read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Groups(['supplier_read', 'supplier_write'])]
+    #[Assert\NotBlank(message: 'Le nom ne peut pas être vide.')]
+    #[Assert\Length(
+        max: 255,
+        maxMessage: 'Le nom ne peut pas dépasser {{ limit }} caractères.'
+    )]
     private ?string $name = null;
 
     #[ORM\Column(length: 20)]
+    #[Groups(['supplier_read', 'supplier_write'])]
     #[Assert\NotBlank]
     #[Assert\Length(
         min: 2,
@@ -32,6 +68,7 @@ class Supplier
     private ?string $phone = null;
 
     #[ORM\Column(length: 100)]
+    #[Groups(['supplier_read', 'supplier_write'])]
     #[Assert\NotBlank]
     #[Assert\Length(
         min: 5,
@@ -45,6 +82,7 @@ class Supplier
     private ?string $email = null;
 
     #[ORM\OneToMany(targetEntity: Purchase::class, mappedBy: 'idSupp')]
+    #[Groups(['supplier_read'])]
     private Collection $purchases;
 
     public function __construct()
