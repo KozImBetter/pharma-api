@@ -2,14 +2,25 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
 use App\Repository\OrderRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity(repositoryClass: OrderRepository::class)]
 #[ORM\Table(name: '`order`')]
+#[ApiResource(
+    operations: [
+        new Get(
+            normalizationContext: ['groups' => ['Order_detail']],
+            security: 'is_granted("PUBLIC_ACCESS")'
+        ),
+    ]
+)]
 class Order
 {
     #[ORM\Id]
@@ -19,22 +30,27 @@ class Order
 
     #[ORM\ManyToOne(inversedBy: 'orders')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['Order_detail'])]
     private ?User $idUser = null;
 
     #[ORM\Column(length: 20)]
+    #[Groups(['Order_detail'])]
     private ?string $status = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE)]
+    #[Groups(['Order_detail'])]
     private ?\DateTimeInterface $orderDate = null;
 
     /**
      * @var Collection<int, OrderItem>
      */
     #[ORM\OneToMany(targetEntity: OrderItem::class, mappedBy: 'idOrder', cascade: ['persist'], orphanRemoval: true)]
+    #[Groups(['Order_detail'])]
     private Collection $orderItems;
 
     #[ORM\ManyToOne(inversedBy: 'orders')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['Order_detail'])]
     private ?Adresse $deliveryAdresse = null;
 
     public function __construct()
