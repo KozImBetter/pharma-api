@@ -4,6 +4,7 @@ namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\OpenApi\Model\Operation;
 use App\Repository\UserRepository;
@@ -30,6 +31,10 @@ use Symfony\Component\Validator\Constraints as Assert;
             normalizationContext: ['groups' => ['User_me']],
             provider: MeProvider::class,
         ),
+        new GetCollection(
+            security: 'is_granted("ROLE_ADMIN")',
+        ),
+
         new Patch(
             normalizationContext: ['groups' => ['User_read', 'User_me']],
             denormalizationContext: ['groups' => ['User_write']],
