@@ -69,7 +69,7 @@ class UserPatchCest
             'lastname' => 'lastname2',
             'firstname' => 'firstname2',
         ];
-        $apiTester->sendPatch("/api/users/{$user->getId}", $dataPatch);
+        $apiTester->sendPatch("/api/users/{$user->getId()}", $dataPatch);
 
         // 3. 'Assert'
         $apiTester->seeResponseCodeIsSuccessful();
