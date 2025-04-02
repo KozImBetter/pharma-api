@@ -16,9 +16,8 @@ class MedicineCategory
     #[ORM\Column]
     private ?int $id = null;
 
-    #[Groups(['User_me'])]
     #[ORM\Column(length: 30)]
-    #[Groups(['medicine_read'])]
+    #[Groups(['medicine_read', 'User_me'])]
     private ?string $name = null;
 
     /**
@@ -27,9 +26,8 @@ class MedicineCategory
     #[ORM\OneToMany(targetEntity: Medicine::class, mappedBy: 'category')]
     private Collection $medicines;
 
-    #[Groups(['User_me'])]
     #[ORM\Column(length: 6, nullable: true)]
-    #[Groups(['medicine_read'])]
+    #[Groups(['medicine_read', 'User_me'])]
     private ?string $color = null;
 
     public function __construct()
