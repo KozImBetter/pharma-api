@@ -31,7 +31,7 @@ class UserPatchDataValidationCest
         UserFactory::createOne(['email' => 'user2@example.com', 'category' => $category]);
 
         // 2. Act
-        $apiTester->sendPatch('/api/users/1', ['email' => 'user2@example.com']);
+        $apiTester->sendPatch("/api/users/{$user->getId()}", ['email' => 'user2@example.com']);
 
         // 3. Assert
         $apiTester->seeResponseCodeIs(HttpCode::UNPROCESSABLE_ENTITY);

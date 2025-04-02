@@ -27,10 +27,10 @@ class UserPatchCest
     {
         // 1. 'Arrange'
         $category = MedicineCategoryFactory::createOne()->_real();
-        UserFactory::createOne(['category' => $category]);
+        $user = UserFactory::createOne(['category' => $category]);
 
         // 2. 'Act'
-        $apiTester->sendPatch('/api/users/1');
+        $apiTester->sendPatch("/api/users/{$user->getId()}");
 
         // 3. 'Assert'
         $apiTester->seeResponseCodeIs(HttpCode::UNAUTHORIZED);
@@ -45,7 +45,7 @@ class UserPatchCest
         $apiTester->amLoggedInAs($user);
 
         // 2. 'Act'
-        $apiTester->sendPatch('/api/users/2');
+        $apiTester->sendPatch("/api/users/{$user->getId()}");
 
         // 3. 'Assert'
         $apiTester->seeResponseCodeIs(HttpCode::FORBIDDEN);
@@ -69,12 +69,12 @@ class UserPatchCest
             'lastname' => 'lastname2',
             'firstname' => 'firstname2',
         ];
-        $apiTester->sendPatch('/api/users/1', $dataPatch);
+        $apiTester->sendPatch("/api/users/{$user->getId}", $dataPatch);
 
         // 3. 'Assert'
         $apiTester->seeResponseCodeIsSuccessful();
         $apiTester->seeResponseIsJson();
-        $apiTester->seeResponseIsAnEntity(User::class, '/api/users/1');
+        $apiTester->seeResponseIsAnEntity(User::class, "/api/users/{$user->getId()}");
         $apiTester->seeResponseIsAnItem(self::expectedProperties(), $dataPatch);
     }
 }

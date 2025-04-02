@@ -34,15 +34,15 @@ class UserGetCest
             'numeroRRPS' => '12345678901',
             'category' => $category,
         ];
-        UserFactory::createOne($data);
+        $user = UserFactory::createOne($data);
 
         // 2. 'Act'
-        $apiTester->sendGet('/api/users/1');
+        $apiTester->sendGet("/api/users/{$user->getId()}");
 
         // 3. 'Assert'
         $apiTester->seeResponseCodeIsSuccessful();
         $apiTester->seeResponseIsJson();
-        $apiTester->seeResponseIsAnEntity(User::class, '/api/users/1');
+        $apiTester->seeResponseIsAnEntity(User::class, "/api/users/{$user->getId()}");
         $apiTester->seeResponseIsAnItem(self::expectedProperties(), $data);
     }
 
@@ -59,16 +59,16 @@ class UserGetCest
             'category' => $category,
         ];
         $user = UserFactory::createOne(['category' => $category])->_real();
-        UserFactory::createOne($data);
+        $user2 = UserFactory::createOne($data);
         $apiTester->amLoggedInAs($user);
 
         // 2. 'Act'
-        $apiTester->sendGet('/api/users/2');
+        $apiTester->sendGet("/api/users/{$user2->getId()}");
 
         // 3. 'Assert'
         $apiTester->seeResponseCodeIsSuccessful();
         $apiTester->seeResponseIsJson();
-        $apiTester->seeResponseIsAnEntity(User::class, '/api/users/2');
+        $apiTester->seeResponseIsAnEntity(User::class, "/api/users/{$user->getId()}");
         $apiTester->seeResponseIsAnItem(self::expectedProperties(), $data);
     }
 }
