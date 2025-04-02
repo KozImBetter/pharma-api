@@ -2,13 +2,28 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
+use ApiPlatform\Metadata\Get;
 use App\Repository\PurchaseRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity(repositoryClass: PurchaseRepository::class)]
+#[ApiResource(
+    operations: [
+        new Get(
+            normalizationContext: ['groups' => ['purchase_read']],
+            security: "is_granted('ROLE_USER')",
+        ),
+        new Delete(
+            security: "is_granted('ROLE_ADMIN')",
+        ),
+    ]
+)]
 class Purchase
 {
     #[ORM\Id]
@@ -18,15 +33,18 @@ class Purchase
 
     #[ORM\ManyToOne(targetEntity: Supplier::class, inversedBy: 'purchases')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['Purchase_read'])]
     private ?Supplier $idSupp = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE)]
+    #[Groups(['Purchase_read'])]
     private ?\DateTimeInterface $purchaseDate = null;
 
     /**
      * @var Collection<int, PurchaseItem>
      */
     #[ORM\OneToMany(targetEntity: PurchaseItem::class, mappedBy: 'idPurchase', cascade: ['persist', 'remove'], orphanRemoval: true)]
+    #[Groups(['Purchase_read'])]
     private Collection $purchaseItems;
 
     public function __construct()
