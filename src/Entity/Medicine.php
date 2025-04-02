@@ -72,6 +72,9 @@ class Medicine
     #[Groups(['medicine_read'])]
     private ?MedicineCategory $category = null;
 
+    #[ORM\Column]
+    private ?int $quantity = null;
+
     public function __construct()
     {
         $this->medicineBoxes = new ArrayCollection();
@@ -150,6 +153,18 @@ class Medicine
     public function setImageFileName(?string $imageFileName): static
     {
         $this->imageFileName = $imageFileName;
+
+        return $this;
+    }
+
+    public function getQuantity(): ?int
+    {
+        return $this->quantity;
+    }
+
+    public function setQuantity(int $quantity): static
+    {
+        $this->quantity = $quantity;
 
         return $this;
     }
