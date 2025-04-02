@@ -6,8 +6,6 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
-use ApiPlatform\Metadata\Patch;
-use ApiPlatform\Metadata\Post;
 use App\Repository\OrderRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -24,15 +22,8 @@ use Symfony\Component\Serializer\Attribute\Groups;
             security: 'is_granted("PUBLIC_ACCESS")'
         ),
         new GetCollection(
+            normalizationContext: ['groups' => ['Order_detail']],
             security: "is_granted('ROLE_ADMIN')",
-        ),
-        new Post(
-            denormalizationContext: ['groups' => ['Order_write']],
-            security: 'is_granted("ROLE_USER")'
-        ),
-        new Patch(
-            denormalizationContext: ['groups' => ['Order_write']],
-            security: 'is_granted("ROLE_USER")'
         ),
         new Delete(
             security: 'is_granted("ROLE_ADMIN")'
@@ -48,7 +39,7 @@ class Order
 
     #[ORM\ManyToOne(inversedBy: 'orders')]
     #[ORM\JoinColumn(nullable: false)]
-    #[Groups(['Order_detail', 'Order_write', 'Order_update'])]
+    #[Groups(['Order_detail', 'Order_write'])]
     private ?User $idUser = null;
 
     #[ORM\Column(length: 20)]
