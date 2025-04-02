@@ -36,12 +36,12 @@ class UserPatchPasswordCest
 
         // 2. 'Act'
         $dataPatch = ['password' => 'newPassword'];
-        $apiTester->sendPatch('/api/users/1', $dataPatch);
+        $apiTester->sendPatch("/api/users/{$user->getId()}", $dataPatch);
 
         // 3. 'Assert'
         $apiTester->seeResponseCodeIsSuccessful();
         $apiTester->seeResponseIsJson();
-        $apiTester->seeResponseIsAnEntity(User::class, '/api/users/1');
+        $apiTester->seeResponseIsAnEntity(User::class, "/api/users/{$user->getId()}");
         $apiTester->seeResponseIsAnItem(self::expectedProperties());
 
         $apiTester->amOnPage('/logout');
