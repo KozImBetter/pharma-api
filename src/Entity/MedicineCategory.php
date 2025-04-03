@@ -18,6 +18,7 @@ class MedicineCategory
 
     #[Groups(['User_me'])]
     #[ORM\Column(length: 30)]
+    #[Groups(['medicine_read', 'User_me'])]
     private ?string $name = null;
 
     /**
@@ -28,6 +29,7 @@ class MedicineCategory
 
     #[Groups(['User_me'])]
     #[ORM\Column(length: 6, nullable: true)]
+    #[Groups(['medicine_read', 'User_me'])]
     private ?string $color = null;
 
     public function __construct()
