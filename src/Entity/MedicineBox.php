@@ -14,7 +14,7 @@ class MedicineBox
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\ManyToOne(inversedBy: 'batchMedicines')]
+    #[ORM\ManyToOne(inversedBy: 'medicineBoxes')]
     #[ORM\JoinColumn(nullable: false)]
     private ?Medicine $idMed = null;
 
