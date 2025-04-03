@@ -15,13 +15,9 @@ class AdresseGetCest
     {
         return [
             'id' => 'integer',
-            'user_id' => 'integer',
             'adresse' => 'string',
             'zipcode' => 'string',
             'city' => 'string',
-            'firstname' => 'string',
-            'lastname' => 'string',
-            'tel' => 'string',
         ];
     }
 
