@@ -1,0 +1,36 @@
+services:
+  database:
+    container_name: database
+    image: mariadb:10.2.25
+    environment:
+      MYSQL_USER: user
+      MYSQL_PASSWORD: user
+      MYSQL_ROOT_PASSWORD: superR00tPassword
+      MYSQL_DATABASE: api_pharmacie
+    volumes:
+      - data:/var/lib/mysql:Z
+  php:
+    build:
+      target: api_php
+    depends_on:
+      - database
+    volumes:
+      - ./:/api-symfony
+      - ./docker/php/conf.d/dev.ini:/usr/local/etc/php/config.ini
+  web:
+    build:
+      target: api_nginx
+    depends_on:
+      - php
+    volumes:
+      - ./public:/api-symfony/public:ro
+    ports:
+      - "8080:80"
+  phpmyadmin:
+    image: phpmyadmin
+    ports:
+      - "8085:80"
+    environment:
+      - PMA_HOST=database
+volumes:
+  data:
