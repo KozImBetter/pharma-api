@@ -21,6 +21,7 @@ use Symfony\Component\Validator\Constraints as Assert;
     operations: [
         new Get(
             normalizationContext: ['groups' => ['User_read']],
+            security: "is_granted('ROLE_USER')",
         ),
         new Get(
             uriTemplate: '/me',
@@ -50,9 +51,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['User_read'])]
     private ?int $id = null;
 
-    #[Groups(['User_me', 'User_write'])]
+    #[Groups(['User_me', 'User_write', 'User_read'])]
     #[ORM\Column(length: 180)]
     private ?string $email = null;
 
@@ -90,7 +92,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(targetEntity: Adresse::class, mappedBy: 'user', orphanRemoval: true)]
     private Collection $adresses;
 
-    #[Groups(['User_me', 'User_write'])]
+    #[Groups(['User_me', 'User_write', 'User_read'])]
     #[ORM\Column(length: 20)]
     #[Assert\NotBlank]
     #[Assert\Length(
@@ -103,13 +105,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         message: 'Format de téléphone invalide')]
     private ?string $tel = null;
 
-    #[Groups(['User_me', 'User_write'])]
+    #[Groups(['User_me', 'User_write', 'User_read'])]
     #[ORM\Column(length: 11)]
     #[Assert\Length(min: 11, max: 11, exactMessage: 'Le numéro numeroRRPS doit comporter exactement 11 caractères.')]
     #[Assert\Regex(pattern: "/^\d{11}$/", message: 'Le numéro numeroRRPS doit contenir uniquement des chiffres.')]
     private ?string $numeroRRPS = null;
 
-    #[Groups(['User_me'])]
+    #[Groups(['User_me', 'User_read'])]
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
     private ?MedicineCategory $category = null;
