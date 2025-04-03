@@ -41,7 +41,7 @@ class AdresseGetCest
         $category = MedicineCategoryFactory::createOne();
         $user = UserFactory::createOne(['category' => $category])->_real();
         $apiTester->amLoggedInAs($user);
-        AdresseFactory::createOne(['user' => $user]);
+        $adresse = AdresseFactory::createOne(['user' => $user])->_real();
 
         // 2. 'Act'
         $apiTester->sendGet('/api/adresses');
@@ -49,10 +49,19 @@ class AdresseGetCest
         // 3. 'Assert'
         $apiTester->seeResponseCodeIsSuccessful();
         $apiTester->seeResponseIsJson();
+
+        $apiTester->seeResponseMatchesJsonType([
+            'member' => 'array',
+            'totalItems' => 'integer',
+        ]);
+
         $apiTester->seeResponseContainsJson([
-            'id' => 1,
-            'firstname' => $user->getFirstname(),
-            'lastname' => $user->getLastname(),
+            'member' => [[
+                'id' => $adresse->getId(),
+                'adresse' => $adresse->getAdresse(),
+                'zipcode' => $adresse->getZipcode(),
+                'city' => $adresse->getCity(),
+            ]],
         ]);
     }
 
