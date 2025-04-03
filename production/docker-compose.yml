@@ -1,0 +1,34 @@
+services:
+  database:
+    container_name: database
+    image: mariadb:10.2.25
+    restart: always
+    environment:
+      MYSQL_USER: ${MYSQL_USER:?Nom d'utilisateur requis}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Mot de passe d'utilisateur requis}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Mot de passe administrateur requis}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:?Nom de la base de données requis}
+    volumes:
+      - data:/var/lib/mysql:Z
+  php:
+    restart: always
+    image: ${PHP_IMAGE:?Image PHP requise}:${APP_VERSION:?Version du projet requis}
+    depends_on:
+      - database
+    environment:
+      - APP_DEBUG=${APP_DEBUG:-0}
+      - APP_ENV=${APP_ENV:-prod}
+      - TRUSTED_PROXIES=${TRUSTED_PROXIES:-10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}
+      - APP_SECRET=${APP_SECRET:?APP_SECRET requis}
+      - CORS_ALLOW_ORIGIN=${CORS_ALLOW_ORIGIN:?CORS requis}
+      - DATABASE_URL=${DATABASE_URL:?URL base de données requis}
+      - TRUSTED_HOSTS=${TRUSTED_HOSTS:?TRUSTED_HOSTS requis}
+  web:
+    restart: always
+    image: ${NGINX_IMAGE:?Image NGINX requise}:${APP_VERSION:?Version du projet requis}
+    depends_on:
+      - php
+    ports:
+      - "8000:80"
+volumes:
+  data:
