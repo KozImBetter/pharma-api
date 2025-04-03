@@ -17,7 +17,14 @@ class MedicineDataProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): array|object|null
     {
-        $medicines = $this->medicineRepository->findAll();
+        $params = $context['request']->query;
+
+        $value = $params->get('name') ?? '';
+        $category = $params->get('category') ?? 0;
+        $orderTarget = $params->get('orderTarget') ?? '';
+        $orderBy = $params->get('orderBy') ?? 'ASC';
+
+        $medicines = $this->medicineRepository->search($value, $category, $orderTarget, $orderBy);
 
         foreach ($medicines as $medicine) {
             $medicine->setStock($this->medicineRepository->getStock($medicine));
