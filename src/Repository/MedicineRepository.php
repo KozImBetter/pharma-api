@@ -61,9 +61,10 @@ class MedicineRepository extends ServiceEntityRepository
             ->leftJoin('m.medicineBoxes', 'b')
             ->where('m.id = :id')
             ->setParameter('id', $medicine->getId())
-            ->andWhere('b.expirationDate > SYSDATE')
-            ->andWhere('b.orderItem is null')
-            ->select('COUNT(b.id)')
+            ->andWhere('b.expirationDate > :today')
+            ->setParameter('today', new \DateTime())
+            ->andWhere('b.orderItem IS NULL')
+            ->select('COUNT(b)')
             ->getQuery()
             ->getSingleScalarResult();
     }
