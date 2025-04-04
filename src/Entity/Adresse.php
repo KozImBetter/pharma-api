@@ -5,9 +5,13 @@ namespace App\Entity;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use App\Repository\AdresseRepository;
+use App\State\AdresseStatePersister;
+use App\State\AdresseStateProcessor;
+use App\State\AdresseStateProvider;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
@@ -18,18 +22,28 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ApiResource]
 #[Get(
     normalizationContext: ['groups' => ['adresse_read']],
-    security: 'is_granted("ROLE_USER") and object.getUser() == user')]
+    security: 'is_granted("ROLE_USER") and object.getUser() == user'
+)]
+#[GetCollection(
+    normalizationContext: ['groups' => ['adresse_read']],
+    security: 'is_granted("ROLE_USER")',
+    provider: AdresseStateProvider::class
+)]
 #[Post(
     denormalizationContext: ['groups' => ['adresse_write']],
-    security: 'is_granted("ROLE_USER")')]
+    security: 'is_granted("ROLE_USER")',
+    processor: AdresseStatePersister::class
+)]
 #[Patch(
     normalizationContext: ['groups' => ['adresse_write']],
     denormalizationContext: ['groups' => ['adresse_write']],
-    security: 'is_granted("ROLE_USER") and object.getUser() == user')]
+    security: 'is_granted("ROLE_USER") and object.getUser() == user'
+)]
 #[Delete(
     normalizationContext: ['groups' => ['adresse_write']],
-    security: 'is_granted("ROLE_USER") and object.getUser() == user')
-]
+    security: 'is_granted("ROLE_USER") and object.getUser() == user',
+    processor: AdresseStateProcessor::class
+)]
 class Adresse
 {
     #[ORM\Id]
