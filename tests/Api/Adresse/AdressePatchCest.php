@@ -11,19 +11,6 @@ use Codeception\Util\HttpCode;
 
 class AdressePatchCest
 {
-    protected static function expectedProperties(): array
-    {
-        return [
-            'id' => 'integer',
-            'adresse' => 'string',
-            'zipcode' => 'string',
-            'city' => 'string',
-            'firstname' => 'string',
-            'lastname' => 'string',
-            'tel' => 'string',
-        ];
-    }
-
     public function anonymousUserCannotPatchAdress(ApiTester $apiTester): void
     {
         // 1. Arrange
@@ -93,6 +80,13 @@ class AdressePatchCest
             'city' => 'Paris',
         ]);
 
+        $adresse2 = AdresseFactory::createOne([
+            'user' => $user,
+            'adresse' => '456 Avenue Victor Hugo',
+            'zipcode' => '75016',
+            'city' => 'Paris',
+        ]);
+
         $dataPatch = [
             'adresse' => '123 Rue Dupont',
             'zipcode' => '75001',
@@ -100,7 +94,7 @@ class AdressePatchCest
         ];
 
         // 2. Act
-        $apiTester->sendPatch('/api/adresses/1', $dataPatch);
+        $apiTester->sendPatch('/api/adresses/'.$adresse2->getId(), $dataPatch);
 
         // 3. Assert
         $apiTester->seeResponseCodeIs(HttpCode::UNPROCESSABLE_ENTITY);
