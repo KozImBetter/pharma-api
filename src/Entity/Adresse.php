@@ -15,10 +15,16 @@ use App\State\AdresseStateProvider;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: AdresseRepository::class)]
+#[ORM\UniqueConstraint(name: 'unique_user_adresse', columns: ['user_id', 'adresse', 'zipcode', 'city'])]
+#[UniqueEntity(
+    fields: ['user', 'adresse', 'zipcode', 'city'],
+    message: 'Cette adresse existe déjà pour cet utilisateur.'
+)]
 #[ApiResource]
 #[Get(
     normalizationContext: ['groups' => ['adresse_read']],
