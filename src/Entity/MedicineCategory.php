@@ -2,22 +2,30 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\GetCollection;
 use App\Repository\MedicineCategoryRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
 
+#[ApiResource(
+    operations: [
+        new GetCollection(normalizationContext: ['groups' => ['category_read']]),
+    ]
+)]
 #[ORM\Entity(repositoryClass: MedicineCategoryRepository::class)]
 class MedicineCategory
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['category_read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 30)]
-    #[Groups(['medicine_read', 'User_me'])]
+    #[Groups(['medicine_read', 'User_me', 'category_read'])]
     private ?string $name = null;
 
     /**
@@ -27,7 +35,7 @@ class MedicineCategory
     private Collection $medicines;
 
     #[ORM\Column(length: 6, nullable: true)]
-    #[Groups(['medicine_read', 'User_me'])]
+    #[Groups(['medicine_read', 'User_me', 'category_read'])]
     private ?string $color = null;
 
     public function __construct()
