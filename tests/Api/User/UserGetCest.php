@@ -68,7 +68,7 @@ class UserGetCest
         // 3. 'Assert'
         $apiTester->seeResponseCodeIsSuccessful();
         $apiTester->seeResponseIsJson();
-        $apiTester->seeResponseIsAnEntity(User::class, "/api/users/{$user2->getId()}");
+        $apiTester->seeResponseIsAnEntity(User::class, "/api/users/{$user->getId()}");
         $apiTester->seeResponseIsAnItem(self::expectedProperties(), $data);
     }
 }
