@@ -44,9 +44,8 @@ class UserPatchPasswordCest
         $apiTester->seeResponseIsAnEntity(User::class, "/api/users/{$user->getId()}");
         $apiTester->seeResponseIsAnItem(self::expectedProperties());
 
+        // Logout and login with new password
         $apiTester->amOnPage('/logout');
-        // Don't check response code since homepage is not configured (404)
-        // $apiTester->seeResponseCodeIsSuccessful();
         $apiTester->amOnPage('/login');
         $apiTester->seeResponseCodeIsSuccessful();
         $apiTester->submitForm(

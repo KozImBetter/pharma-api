@@ -41,11 +41,11 @@ class UserPatchCest
         // 1. 'Arrange'
         $category = MedicineCategoryFactory::createOne()->_real();
         $user = UserFactory::createOne(['category' => $category])->_real();
-        UserFactory::createOne(['category' => $category]);
+        $user2 = UserFactory::createOne(['category' => $category]);
         $apiTester->amLoggedInAs($user);
 
         // 2. 'Act'
-        $apiTester->sendPatch("/api/users/{$user->getId()}");
+        $apiTester->sendPatch("/api/users/{$user2->getId()}");
 
         // 3. 'Assert'
         $apiTester->seeResponseCodeIs(HttpCode::FORBIDDEN);

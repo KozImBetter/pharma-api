@@ -4,12 +4,15 @@ namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Patch;
 use ApiPlatform\OpenApi\Model\Operation;
 use App\Repository\UserRepository;
 use App\State\MeProvider;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Serializer\Attribute\Groups;
@@ -18,27 +21,42 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ApiResource(
     operations: [
         new Get(
+            normalizationContext: ['groups' => ['User_read']],
+        ),
+        new Get(
             uriTemplate: '/me',
             openapi: new Operation(
                 summary: 'Get the current user',
                 description: 'Get the current user'
             ),
             normalizationContext: ['groups' => ['User_me']],
+            security: 'is_granted("IS_AUTHENTICATED_FULLY")',
             provider: MeProvider::class,
+        ),
+        new GetCollection(
+            security: 'is_granted("ROLE_ADMIN")',
+        ),
+
+        new Patch(
+            normalizationContext: ['groups' => ['User_read', 'User_me']],
+            denormalizationContext: ['groups' => ['User_write']],
+            security: "is_granted('ROLE_USER') and object== user"
         ),
     ],
     normalizationContext: ['groups' => ['User_me']],
 )]
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
+#[UniqueEntity('email')]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['User_read', 'User_me'])]
     private ?int $id = null;
 
-    #[Groups(['User_me'])]
+    #[Groups(['User_me', 'User_write', 'User_read'])]
     #[ORM\Column(length: 180)]
     private ?string $email = null;
 
@@ -49,16 +67,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private array $roles = ['ROLE_USER'];
 
     /**
-     * @var string The hashed password
+     * @var ?string The hashed password
      */
     #[ORM\Column]
+    #[Groups(['User_write'])]
     private ?string $password = null;
 
-    #[Groups(['User_me'])]
+    #[Groups(['User_me', 'User_read', 'User_write'])]
     #[ORM\Column(length: 100)]
     private ?string $firstname = null;
 
-    #[Groups(['User_me'])]
+    #[Groups(['User_me', 'User_read', 'User_write'])]
     #[ORM\Column(length: 150)]
     private ?string $lastname = null;
 
@@ -71,10 +90,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     /**
      * @var Collection<int, Adresse>
      */
+    #[Groups(['User_write'])]
     #[ORM\OneToMany(targetEntity: Adresse::class, mappedBy: 'user', orphanRemoval: true)]
     private Collection $adresses;
 
-    #[Groups(['User_me'])]
+    #[Groups(['User_me', 'User_write', 'User_read'])]
     #[ORM\Column(length: 20)]
     #[Assert\NotBlank]
     #[Assert\Length(
@@ -87,13 +107,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         message: 'Format de téléphone invalide')]
     private ?string $tel = null;
 
-    #[Groups(['User_me'])]
+    #[Groups(['User_me', 'User_write', 'User_read'])]
     #[ORM\Column(length: 11)]
     #[Assert\Length(min: 11, max: 11, exactMessage: 'Le numéro numeroRRPS doit comporter exactement 11 caractères.')]
     #[Assert\Regex(pattern: "/^\d{11}$/", message: 'Le numéro numeroRRPS doit contenir uniquement des chiffres.')]
     private ?string $numeroRRPS = null;
 
-    #[Groups(['User_me'])]
+    #[Groups(['User_me', 'User_read'])]
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
     private ?MedicineCategory $category = null;
