@@ -2,7 +2,6 @@
 
 namespace App\Tests\Api\Adresse;
 
-use App\Entity\Adresse;
 use App\Factory\AdresseFactory;
 use App\Factory\MedicineCategoryFactory;
 use App\Factory\UserFactory;
@@ -11,19 +10,6 @@ use Codeception\Util\HttpCode;
 
 class AdressePostCest
 {
-    protected static function expectedProperties(): array
-    {
-        return [
-            'id' => 'integer',
-            'adresse' => 'string',
-            'zipcode' => 'string',
-            'city' => 'string',
-            'firstname' => 'string',
-            'lastname' => 'string',
-            'tel' => 'string',
-        ];
-    }
-
     public function anonymousUserCannotCreateAdress(ApiTester $apiTester): void
     {
         // 1. Arrange
@@ -31,9 +17,6 @@ class AdressePostCest
             'adresse' => '123 Rue de Paris',
             'zipcode' => '75001',
             'city' => 'Paris',
-            'firstname' => 'Jean',
-            'lastname' => 'Dupont',
-            'tel' => '0123456789',
         ];
 
         // 2. Act
@@ -54,9 +37,6 @@ class AdressePostCest
             'adresse' => '456 Avenue des Champs',
             'zipcode' => '75008',
             'city' => 'Paris',
-            'firstname' => 'Marie',
-            'lastname' => 'Curie',
-            'tel' => '0987654321',
         ];
 
         // 2. Act
@@ -66,7 +46,21 @@ class AdressePostCest
         $apiTester->seeResponseCodeIsSuccessful();
         $apiTester->seeResponseIsJson();
         $apiTester->seeResponseContainsJson($data);
-        $apiTester->seeResponseIsAnEntity(Adresse::class, '/api/adresses');
+        $apiTester->seeResponseMatchesJsonType([
+            '@context' => 'string',
+            '@type' => 'string',
+            '@id' => 'string',
+            'id' => 'integer',
+            'adresse' => 'string',
+            'zipcode' => 'string',
+            'city' => 'string',
+            'user' => 'string',
+            'orders' => 'array',
+        ]);
+
+        $response = json_decode($apiTester->grabResponse(), true);
+        $apiTester->assertArrayHasKey('user', $response);
+        $apiTester->assertEquals('/api/me', $response['user']);
     }
 
     public function authenticatedUserCannotCreateDuplicateAdress(ApiTester $apiTester): void
