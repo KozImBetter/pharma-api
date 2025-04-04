@@ -20,7 +20,6 @@ class AdresseStateProcessor implements ProcessorInterface
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): mixed
     {
-        // Vérifier si l'entité traitée est bien une Adresse et si l'opération est une suppression
         if ($data instanceof Adresse && $operation instanceof Delete) {
             if (!$data->getOrders()->isEmpty()) {
                 throw new BadRequestHttpException('Impossible de supprimer cette adresse car elle est liée à une commande.');
