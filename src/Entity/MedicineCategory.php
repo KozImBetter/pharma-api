@@ -24,7 +24,6 @@ class MedicineCategory
     #[Groups(['category_read'])]
     private ?int $id = null;
 
-    #[Groups(['User_me'])]
     #[ORM\Column(length: 30)]
     #[Groups(['medicine_read', 'User_me', 'category_read'])]
     private ?string $name = null;
@@ -35,7 +34,6 @@ class MedicineCategory
     #[ORM\OneToMany(targetEntity: Medicine::class, mappedBy: 'category')]
     private Collection $medicines;
 
-    #[Groups(['User_me'])]
     #[ORM\Column(length: 6, nullable: true)]
     #[Groups(['medicine_read', 'User_me', 'category_read'])]
     private ?string $color = null;
