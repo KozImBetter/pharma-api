@@ -66,14 +66,15 @@ class Adresse
     #[Groups(['adresse_read', 'adresse_write'])]
     private ?string $city = null;
 
-    #[ORM\ManyToOne(inversedBy: 'adresse')]
+    #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'adresses')]
+    #[Groups(['adresse_write'])]
     #[ORM\JoinColumn(nullable: false)]
     private ?User $user = null;
 
     /**
      * @var Collection<int, Order>
      */
-    #[ORM\OneToMany(targetEntity: Order::class, mappedBy: 'DeliveryAdresse')]
+    #[ORM\OneToMany(targetEntity: Order::class, mappedBy: 'deliveryAdresse')]
     private Collection $orders;
 
     #[ORM\Column(length: 50, nullable: true)]
