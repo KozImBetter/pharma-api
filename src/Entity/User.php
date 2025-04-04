@@ -22,7 +22,6 @@ use Symfony\Component\Validator\Constraints as Assert;
     operations: [
         new Get(
             normalizationContext: ['groups' => ['User_read']],
-            security: "is_granted('ROLE_USER')",
         ),
         new Get(
             uriTemplate: '/me',
@@ -31,6 +30,7 @@ use Symfony\Component\Validator\Constraints as Assert;
                 description: 'Get the current user'
             ),
             normalizationContext: ['groups' => ['User_me']],
+            security: 'is_granted("IS_AUTHENTICATED_FULLY")',
             provider: MeProvider::class,
         ),
         new GetCollection(
@@ -53,7 +53,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    #[Groups(['User_read'])]
+    #[Groups(['User_read', 'User_me'])]
     private ?int $id = null;
 
     #[Groups(['User_me', 'User_write', 'User_read'])]
